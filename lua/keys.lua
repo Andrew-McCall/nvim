@@ -17,6 +17,25 @@ local function telescope(picker)
     end
 end
 
+local function project_dir()
+    local path = vim.b.netrw_curdir or vim.api.nvim_buf_get_name(0)
+    local dir = vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path)
+    if path == "" or vim.fn.isdirectory(dir) == 0 then
+        return vim.fn.getcwd()
+    end
+    return vim.fs.root(dir, ".git") or dir
+end
+
+local function telescope_in_project(picker, title)
+    return function()
+        local dir = project_dir()
+        require("telescope.builtin")[picker]({
+            cwd = dir,
+            prompt_title = title .. " in " .. vim.fn.fnamemodify(dir, ":~"),
+        })
+    end
+end
+
 local function menu_item_selected()
     return vim.fn.pumvisible() == 1 and vim.fn.complete_info({ "selected" }).selected ~= -1
 end
@@ -44,9 +63,9 @@ M.global = {
     { "Help", "n", ":LspInstall", false, "install servers" },
     { "Help", "n", ":PackUpdate", false, "update plugins" },
 
-    { "Find", "n", "<leader>ff", telescope("find_files"), "files" },
-    { "Find", "n", "<leader>fg", telescope("live_grep"), "grep" },
-    { "Find", "n", "<leader>fw", telescope("grep_string"), "word under cursor" },
+    { "Find", "n", "<leader>ff", telescope_in_project("find_files", "Files"), "files in this project" },
+    { "Find", "n", "<leader>fg", telescope_in_project("live_grep", "Grep"), "grep this project" },
+    { "Find", "n", "<leader>fw", telescope_in_project("grep_string", "Word"), "grep word under cursor" },
     { "Find", "n", "<leader>fb", telescope("buffers"), "open buffers" },
     { "Find", "n", "<leader>fd", telescope("diagnostics"), "diagnostics" },
     { "Find", "n", "<leader>fh", telescope("help_tags"), "nvim help" },
