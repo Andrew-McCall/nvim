@@ -21,7 +21,8 @@ local function project_dir()
     local path = vim.b.netrw_curdir or vim.api.nvim_buf_get_name(0)
     local dir = vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path)
     if path == "" or vim.fn.isdirectory(dir) == 0 then
-        return vim.fn.getcwd()
+        local worktree = vim.fn.FugitiveWorkTree()
+        return worktree ~= "" and worktree or vim.fn.getcwd()
     end
     return vim.fs.root(dir, ".git") or dir
 end
