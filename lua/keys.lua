@@ -27,7 +27,7 @@ M.global = {
     { "Help", "n", "<leader>?", function() require("help").toggle() end, "this page" },
     { "Help", "n", "<leader>tl", function() require("lsp").toggle() end, "toggle LSP" },
     { "Help", "n", "<leader>tf", function() require("format").toggle() end, "toggle format on save" },
-    { "Help", "n", ":LspInstall", false, "install missing servers" },
+    { "Help", "n", ":LspInstall", false, "install servers" },
     { "Help", "n", ":PackUpdate", false, "update plugins" },
 
     { "Find", "n", "<leader>ff", telescope("find_files"), "files" },
@@ -42,15 +42,17 @@ M.global = {
 
     { "Harpoon", "n", "<leader>a", function() require("harpoon"):list():add() end, "add file" },
     { "Harpoon", "n", "<leader>h", harpoon_menu, "list" },
-    { "Harpoon", "n", "<leader>1", harpoon_select(1), "file 1" },
-    { "Harpoon", "n", "<leader>2", harpoon_select(2), "file 2" },
-    { "Harpoon", "n", "<leader>3", harpoon_select(3), "file 3" },
-    { "Harpoon", "n", "<leader>4", harpoon_select(4), "file 4" },
+    { "Harpoon", "n", "<leader>1-4", false, "jump to file" },
+    { "Harpoon", "n", "<leader>1", harpoon_select(1), false },
+    { "Harpoon", "n", "<leader>2", harpoon_select(2), false },
+    { "Harpoon", "n", "<leader>3", harpoon_select(3), false },
+    { "Harpoon", "n", "<leader>4", harpoon_select(4), false },
 
-    { "Windows", "n", "<C-h>", "<C-w>h", "go left" },
-    { "Windows", "n", "<C-j>", "<C-w>j", "go down" },
-    { "Windows", "n", "<C-k>", "<C-w>k", "go up" },
-    { "Windows", "n", "<C-l>", "<C-w>l", "go right" },
+    { "Windows", "n", "<C-h/j/k/l>", false, "move between splits" },
+    { "Windows", "n", "<C-h>", "<C-w>h", false },
+    { "Windows", "n", "<C-j>", "<C-w>j", false },
+    { "Windows", "n", "<C-k>", "<C-w>k", false },
+    { "Windows", "n", "<C-l>", "<C-w>l", false },
 
     { "Git", "n", "<leader>gs", "<cmd>Git<CR>", "status" },
     { "Git", "n", "<leader>gd", "<cmd>Gdiffsplit<CR>", "diff this file" },
@@ -70,7 +72,7 @@ M.global = {
     { "Editing", "x", "<leader>p", '"_dP', "paste, keep register" },
     { "Editing", "n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], "replace word" },
     { "Editing", "n", "gcc", false, "comment line" },
-    { "Editing", "n", "gc", false, "comment motion or selection" },
+    { "Editing", "n", "gc", false, "comment motion" },
 
     { "Completion", "i", "<Tab>", pum("<C-n>", "<Tab>"), "next item", { expr = true } },
     { "Completion", "i", "<S-Tab>", pum("<C-p>", "<S-Tab>"), "previous item", { expr = true } },
@@ -88,7 +90,7 @@ M.lsp = {
     { "LSP", "n", "<leader>lr", vim.lsp.buf.rename, "rename" },
     { "LSP", { "n", "x" }, "<leader>la", vim.lsp.buf.code_action, "code action" },
     { "LSP", { "n", "x" }, "<leader>lf", function() vim.lsp.buf.format({ async = true }) end, "format" },
-    { "LSP", "n", "<leader>ld", vim.diagnostic.open_float, "explain error on this line" },
+    { "LSP", "n", "<leader>ld", vim.diagnostic.open_float, "explain error" },
     { "LSP", "n", "]d", false, "next error" },
     { "LSP", "n", "[d", false, "previous error" },
     { "LSP", "i", "<C-s>", false, "signature help" },
@@ -98,7 +100,7 @@ local function apply(list, buf)
     for _, key in ipairs(list) do
         local mode, lhs, rhs, desc, opts = key[2], key[3], key[4], key[5], key[6]
         if rhs then
-            opts = vim.tbl_extend("force", { desc = desc, buffer = buf }, opts or {})
+            opts = vim.tbl_extend("force", { desc = desc or nil, buffer = buf }, opts or {})
             vim.keymap.set(mode, lhs, rhs, opts)
         end
     end

@@ -1,6 +1,6 @@
 local M = {}
 
-local column_gap = 4
+local column_gap = 3
 local max_columns = 3
 local window
 
@@ -29,7 +29,9 @@ local function group_blocks()
                 by_name[group] = { group }
                 table.insert(blocks, by_name[group])
             end
-            table.insert(by_name[group], string.format("  %-11s %s", lhs, desc))
+            if desc then
+                table.insert(by_name[group], string.format("  %-11s %s", lhs, desc))
+            end
         end
     end
     return blocks
@@ -115,7 +117,7 @@ function M.toggle()
         lines[index] = " " .. line .. " "
     end
     local width = math.min(widest(lines), vim.o.columns - 4)
-    local height = math.min(#lines, vim.o.lines - 4)
+    local height = math.min(#lines, vim.o.lines - 3)
 
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
@@ -126,7 +128,7 @@ function M.toggle()
         relative = "editor",
         width = width,
         height = height,
-        row = math.max(0, math.floor((vim.o.lines - height) / 2) - 2),
+        row = math.max(0, math.floor((vim.o.lines - height - 3) / 2)),
         col = math.floor((vim.o.columns - width) / 2),
         style = "minimal",
         border = "rounded",
