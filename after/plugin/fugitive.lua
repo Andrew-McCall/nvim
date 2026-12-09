@@ -1,6 +1,0 @@
-vim.keymap.set('n', '<leader>gs', ':Git status<CR>', { desc = 'Git Status' })
-vim.keymap.set('n', '<leader>gd', ':Gdiffsplit<CR>', { desc = 'Git Diff' })
-vim.keymap.set('n', '<leader>gc', ':Git commit<CR>', { desc = 'Git Commit' })
-vim.keymap.set('n', '<leader>gp', ':Git push<CR>', { desc = 'Git Push' })
-vim.keymap.set('n', '<leader>ga', ':Git add %<CR>', { desc = 'Git Add Current File' })
-vim.keymap.set('n', '<leader>gA', ':Git add .<CR>', { desc = 'Git Add All Files' })
