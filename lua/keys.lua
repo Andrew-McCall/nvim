@@ -17,10 +17,24 @@ local function telescope(picker)
     end
 end
 
-local function pum(key_when_open, key_when_closed)
+local function menu_item_selected()
+    return vim.fn.pumvisible() == 1 and vim.fn.complete_info({ "selected" }).selected ~= -1
+end
+
+local function menu_or_snippet(menu_key, direction, plain_key)
     return function()
-        return vim.fn.pumvisible() == 1 and key_when_open or key_when_closed
+        if not menu_item_selected() and vim.snippet.active({ direction = direction }) then
+            return "<Cmd>lua vim.snippet.jump(" .. direction .. ")<CR>"
+        end
+        return vim.fn.pumvisible() == 1 and menu_key or plain_key
     end
+end
+
+local function accept_or_newline()
+    if menu_item_selected() then
+        return "<C-y>"
+    end
+    return vim.fn.pumvisible() == 1 and "<C-e><CR>" or "<CR>"
 end
 
 M.global = {
@@ -74,9 +88,9 @@ M.global = {
     { "Shortcuts", "n", "gcc", false, "comment line" },
     { "Shortcuts", "n", "gc", false, "comment motion" },
 
-    { "Completion", "i", "<Tab>", pum("<C-n>", "<Tab>"), "next item", { expr = true } },
-    { "Completion", "i", "<S-Tab>", pum("<C-p>", "<S-Tab>"), "previous item", { expr = true } },
-    { "Completion", "i", "<CR>", pum("<C-y>", "<CR>"), "accept", { expr = true } },
+    { "Completion", "i", "<Tab>", menu_or_snippet("<C-n>", 1, "<Tab>"), "next item, snippet stop", { expr = true } },
+    { "Completion", "i", "<S-Tab>", menu_or_snippet("<C-p>", -1, "<S-Tab>"), "previous item, stop", { expr = true } },
+    { "Completion", "i", "<CR>", accept_or_newline, "accept the selected item", { expr = true } },
     { "Completion", "i", "<C-Space>", function() vim.lsp.completion.get() end, "open menu" },
 }
 

@@ -10,7 +10,6 @@ vim.opt.smartindent = true
 vim.opt.wrap = false
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = vim.fn.expand("~/.vim/undodir")
 vim.opt.undofile = true
 vim.opt.hlsearch = false
 vim.opt.incsearch = true
@@ -24,16 +23,24 @@ vim.opt.mouse = ""
 vim.opt.winborder = "rounded"
 vim.opt.completeopt = "menuone,noinsert,popup"
 vim.opt.autocomplete = true
-vim.opt.complete = "o"
+vim.opt.complete = "o,."
 
 if vim.fn.has("wsl") == 1 then
-    local paste = {
-        "powershell.exe", "-NoLogo", "-NoProfile", "-Command",
-        '[Console]::Out.Write($(Get-Clipboard -Raw).ToString().Replace("`r", ""))',
-    }
+    local function powershell(script)
+        return { "powershell.exe", "-NoLogo", "-NoProfile", "-Command", script }
+    end
+    local utf8 = "New-Object System.Text.UTF8Encoding $false"
+    local copy = powershell(
+        "[Console]::InputEncoding = " .. utf8 .. "; $text = [Console]::In.ReadToEnd(); "
+        .. "if ($text) { Set-Clipboard $text }"
+    )
+    local paste = powershell(
+        "[Console]::OutputEncoding = " .. utf8 .. "; $text = Get-Clipboard -Raw; "
+        .. 'if ($text) { [Console]::Out.Write($text.Replace("`r", "")) }'
+    )
     vim.g.clipboard = {
         name = "wsl",
-        copy = { ["+"] = "clip.exe", ["*"] = "clip.exe" },
+        copy = { ["+"] = copy, ["*"] = copy },
         paste = { ["+"] = paste, ["*"] = paste },
         cache_enabled = 0,
     }

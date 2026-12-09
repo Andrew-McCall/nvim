@@ -24,24 +24,26 @@ local function prettier(buf)
     if not bin then
         return
     end
-    local before = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    local stdin = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
     local result = vim.system({ bin, "--stdin-filepath", file }, {
-        stdin = table.concat(before, "\n") .. "\n",
+        stdin = stdin,
         text = true,
         cwd = vim.fs.dirname(file),
     }):wait(5000)
     if result.code ~= 0 then
-        vim.notify("prettier: " .. result.stderr, vim.log.levels.WARN)
+        vim.notify("prettier: " .. vim.split(vim.trim(result.stderr), "\n")[1], vim.log.levels.WARN)
         return
     end
     local after = vim.split(result.stdout, "\n")
     if after[#after] == "" then
         table.remove(after)
     end
-    if not vim.deep_equal(before, after) then
-        local view = vim.fn.winsaveview()
-        vim.api.nvim_buf_set_lines(buf, 0, -1, false, after)
-        vim.fn.winrestview(view)
+    local hunks = vim.text.diff(stdin, result.stdout, { result_type = "indices" })
+    for index = #hunks, 1, -1 do
+        local old_start, old_count, new_start, new_count = unpack(hunks[index])
+        local first = old_count == 0 and old_start or old_start - 1
+        local replacement = vim.list_slice(after, new_start, new_start + new_count - 1)
+        vim.api.nvim_buf_set_lines(buf, first, first + old_count, false, replacement)
     end
 end
 

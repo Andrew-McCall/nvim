@@ -50,25 +50,32 @@ function M.toggle()
     vim.notify("LSP " .. (M.enabled and "on" or "off"))
 end
 
+local function install_next(queue)
+    local name = table.remove(queue, 1)
+    if not name then
+        return
+    end
+    vim.notify("LSP: installing " .. name)
+    vim.system(M.servers[name].install, { text = true }, vim.schedule_wrap(function(result)
+        if result.code ~= 0 then
+            vim.notify("LSP: installing " .. name .. " failed\n" .. result.stderr, vim.log.levels.ERROR)
+        else
+            vim.notify("LSP: installed " .. name)
+            if M.enabled then
+                vim.lsp.enable(name)
+            end
+        end
+        install_next(queue)
+    end))
+end
+
 function M.install()
     local missing = M.missing()
     if #missing == 0 then
         vim.notify("LSP: nothing to install")
         return
     end
-    for _, name in ipairs(missing) do
-        vim.notify("LSP: installing " .. name)
-        vim.system(M.servers[name].install, { text = true }, vim.schedule_wrap(function(result)
-            if result.code ~= 0 then
-                vim.notify("LSP: installing " .. name .. " failed\n" .. result.stderr, vim.log.levels.ERROR)
-                return
-            end
-            vim.notify("LSP: installed " .. name)
-            if M.enabled then
-                vim.lsp.enable(name)
-            end
-        end))
-    end
+    install_next(missing)
 end
 
 function M.setup()

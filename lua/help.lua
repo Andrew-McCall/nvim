@@ -126,7 +126,7 @@ local function render(buf, bodies, width, body_height)
     end
     table.insert(lines, "")
     table.insert(lines, " " .. status_line())
-    table.insert(lines, " h l j k: change page   1-" .. #pages .. ": jump   q or Ctrl-C: close")
+    table.insert(lines, " h l j k: change page   1-" .. #pages .. ": jump   q or Esc: close")
 
     vim.bo[buf].modifiable = true
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
