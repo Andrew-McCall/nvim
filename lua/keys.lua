@@ -18,13 +18,22 @@ local function telescope(picker)
 end
 
 local function project_dir()
-    local path = vim.b.netrw_curdir or vim.api.nvim_buf_get_name(0)
-    local dir = vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path)
-    if path == "" or vim.fn.isdirectory(dir) == 0 then
-        local worktree = vim.fn.FugitiveWorkTree()
-        return worktree ~= "" and worktree or vim.fn.getcwd()
+    local browsed = vim.b.netrw_curdir
+    if browsed then
+        return vim.fs.root(browsed, ".git") or browsed
     end
-    return vim.fs.root(dir, ".git") or dir
+
+    local worktree = vim.fn.FugitiveWorkTree()
+    if worktree ~= "" then
+        return worktree
+    end
+
+    local name = vim.api.nvim_buf_get_name(0)
+    local dir = vim.fs.dirname(name)
+    if name == "" or vim.fn.isdirectory(dir) == 0 then
+        return vim.fn.getcwd()
+    end
+    return dir
 end
 
 local function telescope_in_project(picker, title)
