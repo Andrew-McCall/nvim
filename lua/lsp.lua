@@ -24,12 +24,6 @@ M.servers = {
     },
 }
 
-local function prepend_path(dir)
-    if vim.fn.isdirectory(dir) == 1 and not vim.list_contains(vim.split(vim.env.PATH, ":"), dir) then
-        vim.env.PATH = dir .. ":" .. vim.env.PATH
-    end
-end
-
 local function names(want_installed)
     local found = {}
     for name, server in pairs(M.servers) do
@@ -91,12 +85,6 @@ function M.install()
 end
 
 function M.setup()
-    -- nvim started outside an interactive shell does not get the PATH that ~/.zshrc sets up
-    prepend_path(vim.fn.expand("~/.local/bin"))
-    if vim.fn.executable("node") == 0 then
-        prepend_path((vim.env.FNM_DIR or vim.fn.expand("~/.local/share/fnm")) .. "/aliases/default/bin")
-    end
-
     vim.lsp.enable(M.installed())
 
     vim.api.nvim_create_autocmd("LspAttach", {
