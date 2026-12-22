@@ -45,6 +45,7 @@ if vim.fn.has("wsl") == 1 then
         cache_enabled = 0,
     }
 end
+vim.opt.clipboard = "unnamedplus"
 
 vim.pack.add({
     "https://github.com/nvim-lua/plenary.nvim",
