@@ -19,7 +19,7 @@ vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
 vim.opt.updatetime = 50
 vim.opt.colorcolumn = "80"
-vim.opt.mouse = ""
+vim.opt.mouse = "a"
 vim.opt.winborder = "rounded"
 vim.opt.completeopt = "menuone,noinsert,popup"
 vim.opt.autocomplete = true
