@@ -86,6 +86,7 @@ M.global = {
 
     { "Harpoon", "n", "<leader>a", function() require("harpoon"):list():add() end, "add file" },
     { "Harpoon", "n", "<leader>h", harpoon_menu, "list" },
+    { "Harpoon", "n", "dd", false, "in the list: remove file" },
     { "Harpoon", "n", "<leader>1-4", false, "jump to file" },
     { "Harpoon", "n", "<leader>1", harpoon_select(1), false },
     { "Harpoon", "n", "<leader>2", harpoon_select(2), false },
