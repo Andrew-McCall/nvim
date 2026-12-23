@@ -63,7 +63,8 @@ local function accept_or_newline()
     if menu_item_selected() then
         return "<C-y>"
     end
-    return vim.fn.pumvisible() == 1 and "<C-e><CR>" or "<CR>"
+    local newline = require("autopair").newline()
+    return vim.fn.pumvisible() == 1 and "<C-e>" .. newline or newline
 end
 
 M.global = {
