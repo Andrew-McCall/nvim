@@ -1,4 +1,6 @@
 vim.g.mapleader = " "
+-- nvim 0.13 opens folders in its own bare listing; this leaves them to netrw.
+vim.g.loaded_nvim_dir_plugin = true
 
 vim.opt.number = true
 vim.opt.relativenumber = true
@@ -66,3 +68,14 @@ require("lsp").setup()
 require("format").setup()
 require("autopair").setup()
 require("keys").setup()
+
+vim.api.nvim_create_autocmd("VimEnter", {
+    nested = true,
+    callback = function()
+        local empty = vim.api.nvim_buf_get_name(0) == "" and vim.bo.buftype == ""
+            and not vim.bo.modified and vim.fn.wordcount().bytes == 0
+        if vim.fn.argc() == 0 and empty then
+            vim.cmd.Explore()
+        end
+    end,
+})
