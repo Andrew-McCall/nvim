@@ -99,6 +99,12 @@ M.global = {
     { "Windows", "n", "<C-j>", "<C-w>j", false },
     { "Windows", "n", "<C-k>", "<C-w>k", false },
     { "Windows", "n", "<C-l>", "<C-w>l", false },
+    { "Windows", "t", "<C-h>", "<C-\\><C-n><C-w>h", false },
+    { "Windows", "t", "<C-j>", "<C-\\><C-n><C-w>j", false },
+    { "Windows", "t", "<C-k>", "<C-\\><C-n><C-w>k", false },
+    { "Windows", "t", "<C-l>", "<C-\\><C-n><C-w>l", false },
+    { "Windows", "n", "<leader>tt", "<cmd>botright split | terminal<CR>i", "terminal in a split below" },
+    { "Windows", "t", "<Esc>", "<C-\\><C-n>", "in a terminal: back to normal mode" },
 
     { "Git", "n", "<leader>gs", "<cmd>Git<CR>", "status" },
     { "Git", "n", "<leader>gd", "<cmd>Gdiffsplit<CR>", "diff this file" },
