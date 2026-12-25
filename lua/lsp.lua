@@ -88,14 +88,32 @@ function M.install()
     install_next(missing)
 end
 
+-- rust-analyzer answers "content modified" while it is still indexing and nvim
+-- never asks again, so a freshly opened file showed no hints until it was edited.
+local function retry_inlay_hints()
+    local handle = vim.lsp.handlers["textDocument/inlayHint"]
+    vim.lsp.handlers["textDocument/inlayHint"] = function(err, result, ctx, ...)
+        handle(err, result, ctx, ...)
+        if err and err.code == vim.lsp.protocol.ErrorCodes.ContentModified then
+            vim.defer_fn(function()
+                vim.lsp.handlers["workspace/inlayHint/refresh"](nil, nil, { client_id = ctx.client_id })
+            end, 500)
+        end
+    end
+end
+
 function M.setup()
     vim.lsp.enable(M.installed())
+    retry_inlay_hints()
 
     vim.api.nvim_create_autocmd("LspAttach", {
         callback = function(event)
             local client = vim.lsp.get_client_by_id(event.data.client_id)
             if client:supports_method("textDocument/completion") then
                 vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
+            end
+            if client:supports_method("textDocument/inlayHint") then
+                vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
             end
             require("keys").attach_lsp(event.buf)
         end,

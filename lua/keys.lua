@@ -71,6 +71,7 @@ M.global = {
     { "Help", "n", "<leader>?", function() require("help").toggle() end, "this page" },
     { "Help", "n", "<leader>tl", function() require("lsp").toggle() end, "toggle LSP" },
     { "Help", "n", "<leader>tf", function() require("format").toggle() end, "toggle format on save" },
+    { "Help", "n", "<leader>th", function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end, "toggle inline type hints" },
     { "Help", "n", ":LspInstall", false, "install servers" },
     { "Help", "n", ":PackUpdate", false, "update plugins" },
 
