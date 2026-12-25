@@ -22,6 +22,10 @@ M.servers = {
         bin = "vscode-eslint-language-server",
         install = npm("vscode-langservers-extracted"),
     },
+    typos_lsp = {
+        bin = "typos-lsp",
+        install = { "cargo", "install", "--locked", "--root", vim.fn.expand("~/.local"), "typos-lsp" },
+    },
 }
 
 local function names(want_installed)
