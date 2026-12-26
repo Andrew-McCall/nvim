@@ -67,6 +67,10 @@ local function accept_or_newline()
     return vim.fn.pumvisible() == 1 and "<C-e>" .. newline or newline
 end
 
+local function close_menu_or_leave_insert()
+    return vim.fn.pumvisible() == 1 and "<C-e>" or "<Esc>"
+end
+
 M.global = {
     { "Help", "n", "<leader>?", function() require("help").toggle() end, "this page" },
     { "Help", "n", "<leader>tl", function() require("lsp").toggle() end, "toggle LSP" },
@@ -129,6 +133,7 @@ M.global = {
     { "Completion", "i", "<Tab>", menu_or_snippet("<C-n>", 1, "<Tab>"), "next item, snippet stop", { expr = true } },
     { "Completion", "i", "<S-Tab>", menu_or_snippet("<C-p>", -1, "<S-Tab>"), "previous item, stop", { expr = true } },
     { "Completion", "i", "<CR>", accept_or_newline, "accept the selected item", { expr = true } },
+    { "Completion", "i", "<Esc>", close_menu_or_leave_insert, "close menu, stay in insert", { expr = true } },
     { "Completion", "i", "<C-Space>", function() vim.lsp.completion.get() end, "open menu" },
 }
 
